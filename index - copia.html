@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎪 TAKO SHOP AI - Con Notas de Voz</title>
+    <style>
+        :root {
+            --primary: #ff0050;
+            --secondary: #00f2fe;
+            --dark: #121212;
+            --card-bg: #1e1e24;
+            --text: #ffffff;
+            --recording: #ff3333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,242,254,0.15);
+            border: 2px solid var(--primary);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--secondary);
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px var(--primary);
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .input-with-mic {
+            display: flex;
+            gap: 10px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #2a2a32;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 8px rgba(0,242,254,0.5);
+        }
+
+        .btn-mic {
+            background: #2a2a32;
+            border: 1px solid var(--secondary);
+            color: white;
+            padding: 0 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-mic:hover {
+            background: var(--secondary);
+            color: var(--dark);
+        }
+
+        .btn-mic.recording {
+            background: var(--recording) !important;
+            border-color: var(--recording) !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 51, 51, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 51, 51, 0); }
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(255,0,80,0.6);
+        }
+
+        .output-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .card {
+            background: #2a2a32;
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        .hook-item {
+            background: #1e1e24;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px dashed var(--secondary);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐙 TAKO SHOP AI 🛍️</h1>
+    <p class="subtitle">¡AHORA HABLA CON TU VOZ Y CREA CONTENIDO VIRAL!</p>
+
+    <div class="form-group">
+        <label for="productName">📦 Nombre del Producto:</label>
+        <div class="input-with-mic">
+            <input type="text" id="productName" placeholder="Ej: Mini Aspiradora de Teclado Neón">
+            <button class="btn-mic" onclick="grabarVoz('productName', this)" title="Dictar por voz">🎙️</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="productFeatures">✨ Características Principales:</label>
+        <div class="input-with-mic">
+            <textarea id="productFeatures" rows="3" placeholder="Ej: Potente, luz LED, recargable por USB"></textarea>
+            <button class="btn-mic" onclick="grabarVoz('productFeatures', this)" title="Dictar por voz">🎙️</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="targetAudience">🎯 Público Objetivo:</label>
+        <div class="input-with-mic">
+            <input type="text" id="targetAudience" placeholder="Ej: Gamers, estudiantes, amantes del orden">
+            <button class="btn-mic" onclick="grabarVoz('targetAudience', this)" title="Dictar por voz">🎙️</button>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="toneSelect">🎭 Tono del Espectáculo:</label>
+        <select id="toneSelect">
+            <option value="curioso">Curiosidad / Misterio 🕵️‍♂️</option>
+            <option value="urgente">Oferta / Urgencia⚡</option>
+            <option value="humor">Divertido / Entretenido 🎭</option>
+            <option value="problema">Problema -> Solución 💡</option>
+        </select>
+    </div>
+
+    <button class="btn-generate" onclick="generarEspectaculo()">¡GENERAR CONTENIDO VIRAL!</button>
+
+    <div id="output" class="output-section">
+        <div class="card">
+            <h3>🪝 Ganchos Virales (Hooks)</h3>
+            <div id="hooksContainer"></div>
+        </div>
+
+        <div class="card">
+            <h3>📜 Guion Estratégico de TikTok (15-30s)</h3>
+            <div id="scriptContainer" style="white-space: pre-line;"></div>
+        </div>
+
+        <div class="card">
+            <h3>📝 Descripción para TikTok Shop</h3>
+            <div id="descContainer" style="white-space: pre-line;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// FUNCIONALIDAD MÁGICA DE RECONOCIMIENTO DE VOZ
+function grabarVoz(targetId, btn) {
+    // Verificar si el navegador soporta el reconocimiento de voz
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert('¡OH NO! Tu navegador no soporta el micrófono mágico. Te recomendamos usar Google Chrome, Edge o Safari.');
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'es-ES'; // Idioma español
+    recognition.interimResults = false;
+
+    // Cuando empieza a escuchar
+    recognition.onstart = function() {
+        btn.classList.add('recording');
+        btn.innerHTML = '🛑'; // Cambiar icono a detener
+    };
+
+    // Cuando captura la voz
+    recognition.onresult = function(event) {
+        const textoEscuchado = event.results[0][0].transcript;
+        const inputTarget = document.getElementById(targetId);
+        
+        if (inputTarget.tagName.toLowerCase() === 'textarea' && inputTarget.value.trim() !== '') {
+            inputTarget.value += ' ' + textoEscuchado;
+        } else {
+            inputTarget.value = textoEscuchado;
+        }
+    };
+
+    // Cuando termina
+    recognition.onerror = function() {
+        btn.classList.remove('recording');
+        btn.innerHTML = '🎙️';
+    };
+
+    recognition.onend = function() {
+        btn.classList.remove('recording');
+        btn.innerHTML = '🎙️';
+    };
+
+    recognition.start();
+}
+
+// GENERADOR DE CONTENIDO (LÓGICA TAKO SHOP)
+function generarEspectaculo() {
+    const producto = document.getElementById('productName').value.trim();
+    const caracteristicas = document.getElementById('productFeatures').value.trim();
+    const publico = document.getElementById('targetAudience').value.trim() || 'fans de las ofertas';
+    const tono = document.getElementById('toneSelect').value;
+
+    if (!producto) {
+        alert('¡POR LAS BARBAS DEL GRAN MAGO! Por favor, ingresa o dicta el nombre de tu producto para iniciar la función.');
+        return;
+    }
+
+    let hooks = [];
+    let script = "";
+
+    if (tono === 'curioso') {
+        hooks = [
+            `🛑 ¡Nadie está hablando de esto pero el ${producto} acaba de cambiar las reglas del juego!`,
+            `🤫 El secreto que los ${publico} no quieren que sepas sobre el ${producto}...`,
+            `🔎 ¿Es realmente tan bueno el ${producto}? Lo puse a prueba y esto pasó...`
+        ];
+        script = `[0-3s - VISUAL: Muestra el ${producto} de cerca sin revelar del todo qué hace. Música de misterio]
+VOZ EN OFF: ¿Valdrá la pena el hype? Todo el mundo en TikTok está obsesionado con el ${producto}.
+
+[3-10s - VISUAL: Pones a prueba la característica principal: ${caracteristicas || 'su increíble rendimiento'}]
+VOZ EN OFF: Miren esto... ¡Es impresionante! Si eres de los ${publico}, esto te va a ahorrar muchísimo tiempo.
+
+[10-20s - VISUAL: Toma rápida del producto funcionando y mostrando el resultado final perfecto]
+VOZ EN OFF: Honestamente, pensé que era puro marketing, pero cumple al 100% lo que promete.
+
+[20-30s - VISUAL: Apunta con la mano hacia la esquina inferior izquierda]
+VOZ EN OFF: ¡Haz clic en el carrito amarillo de TikTok Shop abajo y consigue el tuyo antes de que vuelva a agotarse! ⚡`;
+
+    } else if (tono === 'urgente') {
+        hooks = [
+            `🚨 ¡ALERTA DE DESCUENTO! El ${producto} finalmente llegó a TikTok Shop y está volando.`,
+            `⏳ ¡Detén tu scroll si eres de ${publico}! Este producto tiene una promoción especial HOY.`,
+            `🔥 ¡No me culpes si se agota! El famoso ${producto} está de vuelta en stock.`
+        ];
+        script = `[0-3s - VISUAL: Entrada rápida con texto grande en pantalla: "¡CORRE A VER ESTO!"]
+VOZ EN OFF: ¡Atención ${publico}! Si habías estado buscando el ${producto}, ¡hoy es tu día de suerte!
+
+[3-10s - VISUAL: Demostración súper rápida en acción]
+VOZ EN OFF: No solo es ${caracteristicas || 'increíblemente útil'}, sino que por tiempo limitado tiene un precio de locura en la tienda.
+
+[10-20s - VISUAL: Muestra los detalles del producto e empaquetado bonito]
+VOZ EN OFF: Con envío rápido y garantía. Literalmente no hay excusa para no probarlo.
+
+[20-30s - VISUAL: Dedo tocando el ícono de compra]
+VOZ EN OFF: Toca el carrito amarillo que está aquí abajo 👇 ¡Aprovecha la promoción antes de que finalice!`;
+
+    } else if (tono === 'humor') {
+        hooks = [
+            `😂 Mi billetera me odia pero mi vida con el ${producto} es mucho mejor.`,
+            `POV: Te dijiste "no voy a comprar nada hoy" y terminaste pidiendo el ${producto}.`,
+            `💀 Si eres de ${publico} y no tienes esto, te estás complicando la vida.`
+        ];
+        script = `[0-3s - VISUAL: Expresión dramática sosteniendo la caja del ${producto}]
+VOZ EN OFF: Caí en la tentación... ¡TikTok me hizo comprarlo de nuevo!
+
+[3-10s - VISUAL: Uso cómico del producto y reacción de satisfacción]
+VOZ EN OFF: Pero honestamente... ¡Miren esto! Con ${caracteristicas || 'todas sus funciones'}, no me arrepiento de nada.
+
+[10-20s - VISUAL: Comparación divertida de la vida SIN el producto vs CON el producto]
+VOZ EN OFF: Mi nivel de estrés bajó a cero. Ideal para cualquiera en la categoría de ${publico}.
+
+[20-30s - VISUAL: Muestra el carrito de compra]
+VOZ EN OFF: Consiéntete un poco. ¡Cómpralo en el carrito amarillo de abajo! 😉`;
+
+    } else {
+        hooks = [
+            `❌ Deja de sufrir con esto. El ${producto} es la solución definitiva.`,
+            `💡 Si eres de ${publico} y tienes este problema, necesitas el ${producto} YA.`,
+            `✨ El truco definitivo que salvó mi rutina diaria: ${producto}.`
+        ];
+        script = `[0-3s - VISUAL: Muestra la frustración de un problema cotidiano común para ${publico}]
+VOZ EN OFF: ¿Cansado de lidiar siempre con lo mismo? Te entiendo perfectamente.
+
+[3-10s - VISUAL: Sacas el ${producto} con luz brillante / ángulo épico]
+VOZ EN OFF: Por eso este ${producto} se volvió mi favorito. Cuenta con ${caracteristicas || 'características únicas'} que te solucionan la vida.
+
+[10-20s - VISUAL: El producto resuelve el problema en 3 segundos de forma limpia]
+VOZ EN OFF: Adiós complicaciones en segundos. Es tan fácil de usar que no lo vas a querer soltar.
+
+[20-30s - VISUAL: Señalas el carrito amarillo promocional]
+VOZ EN OFF: ¡Haz la prueba tú mismo! Consíguelo con envío directo en el carrito amarillo de TikTok Shop. 🛒`;
+    }
+
+    const description = `✨ ¡Descubre el increíble ${producto}! ✨
+
+La solución perfecta que estabas esperando. Diseñado especialmente para ${publico}.
+
+🌟 Destacados del producto:
+${caracteristicas ? '• ' + caracteristicas.split(',').join('\n• ') : '• Alta calidad garantizada\n• Fácil de usar y llevar\n• Envío rápido'}
+
+🛒 ¡Aprovecha la oferta especial disponible hoy mismo!
+👇 Haz clic en el CARRITO AMARILLO para pedir el tuyo con envío a domicilio.
+
+#TikTokShop #${producto.replace(/\s+/g, '')} #Oferta #MustHave #Viral #${publico.replace(/\s+/g, '')}`;
+
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('hooksContainer').innerHTML = hooks.map(h => `<div class="hook-item">${h}</div>`).join('');
+    document.getElementById('scriptContainer').textContent = script;
+    document.getElementById('descContainer').textContent = description;
+
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
